@@ -3,11 +3,18 @@
 // factory livery and a second livery, then on track. CAR = model key, SWATCH = factory livery index.
 // e.g. CAR=scorchquill SWATCH=7 node scripts/car-check.mjs   (defaults: stingbolt / 6)
 import { chromium } from 'playwright'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 const url = process.argv[2] ?? 'http://localhost:3000/'
-const out = process.argv[3] ?? '/tmp/cc-car'
+const out = process.argv[3] ?? join(tmpdir(), 'cc-car')
 mkdirSync(out, { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const chromePath = process.env.CHROME || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+const browser = await chromium.launch({
+  ...(chromePath ? { executablePath: chromePath } : { channel: 'chrome' }),
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+})
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
 page.setDefaultTimeout(180000)
 const errors = []

@@ -3,11 +3,18 @@
 // (P1 Off hidden, P2 Light shown), live settings changes mid-race, the results ASSIST tag, and the
 // personal-best tag in the garage.
 import { chromium } from 'playwright'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 const url = process.argv[2] ?? 'http://localhost:3000/'
-const out = process.argv[3] ?? '/tmp/cc-assist'
+const out = process.argv[3] ?? join(tmpdir(), 'cc-assist')
 mkdirSync(out, { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const chromePath = process.env.CHROME || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+const browser = await chromium.launch({
+  ...(chromePath ? { executablePath: chromePath } : { channel: 'chrome' }),
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+})
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
 page.setDefaultTimeout(180000)
 const errors = []

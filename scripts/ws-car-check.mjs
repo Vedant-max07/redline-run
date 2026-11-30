@@ -1,6 +1,6 @@
 // Dev-only: node scripts/ws-car-check.mjs [wssUrl] [origin]
 // Joins the DEPLOYED ghost service with the newest chassis/livery and checks the lobby echoes them unclamped.
-import { WebSocket } from '../server/node_modules/ws/wrapper.mjs'
+import { WebSocket } from '../ghost-source/node_modules/ws/wrapper.mjs'
 import { PROTOCOL } from '../ghost-source/lib/sim.mjs'
 const base = process.argv[2]
 const origin = process.argv[3] ?? 'https://canyon-circuit.manustest.game'

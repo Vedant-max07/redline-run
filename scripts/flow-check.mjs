@@ -1,11 +1,17 @@
 // Dev-only flow check: node scripts/flow-check.mjs [url] [outDir]
 import { chromium } from 'playwright'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const url = process.argv[2] ?? 'http://localhost:3000/'
-const out = process.argv[3] ?? '/tmp/cc-flow'
+const out = process.argv[3] ?? join(tmpdir(), 'cc-flow')
 mkdirSync(out, { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const chromePath = process.env.CHROME || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+const browser = await chromium.launch({
+  ...(chromePath ? { executablePath: chromePath } : { channel: 'chrome' }),
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+})
 const mobile = process.env.MOBILE === '1'
 const landscape = process.env.MOBILE_LANDSCAPE === '1'
 const viewport = mobile ? (landscape ? { width: 844, height: 390 } : { width: 390, height: 844 }) : { width: 1280, height: 720 }

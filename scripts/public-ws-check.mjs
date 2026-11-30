@@ -2,7 +2,7 @@
 // node scripts/public-ws-check.mjs [wssUrl] [origin]
 // Two clients join one room over public WSS; seat 0 drives flat out into the canyon wall repeatedly
 // (damage, smoke/fire thresholds, wrecks, respawn holds) and every server ack must match the local sim.
-import { WebSocket } from '../server/node_modules/ws/wrapper.mjs'
+import { WebSocket } from '../ghost-source/node_modules/ws/wrapper.mjs'
 import { RaceSim, Track, CANYON_CIRCUIT, idleInput, packInput, unpackInput, carCheck, PROTOCOL, INPUTS_PER_MESSAGE } from '../ghost-source/lib/sim.mjs'
 
 const base = process.argv[2]

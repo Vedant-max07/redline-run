@@ -4,15 +4,19 @@ import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import net from 'node:net'
 import { mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const gameUrl = process.argv.find(a => a.startsWith('http')) ?? 'http://localhost:3000/'
 const delay = Number((process.argv.find(a => a.startsWith('--delay=')) ?? '--delay=60').split('=')[1])
 const full = process.argv.includes('--full')
 const real = process.argv.includes('--real')
-const out = '/tmp/cc-online'
+const out = join(tmpdir(), 'cc-online')
 mkdirSync(out, { recursive: true })
 
-const server = spawn(process.execPath, ['ghost_server.mjs'], { cwd: new URL('../server/', import.meta.url).pathname, env: { ...process.env, PORT: '0', HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'inherit'] })
+const serverCwd = fileURLToPath(new URL('../ghost-source/', import.meta.url))
+const server = spawn(process.execPath, ['ghost_server.mjs'], { cwd: serverCwd, env: { ...process.env, PORT: '0', HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'inherit'] })
 const serverPort = await new Promise(resolve => server.stdout.on('data', d => { const l = d.toString().split('\n').find(x => x.includes('listening')); if (l) resolve(JSON.parse(l).port) }))
 // One-way `delay` ms each direction => RTT ≈ 2 × delay.
 const proxy = net.createServer(client => {

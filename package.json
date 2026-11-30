@@ -12,7 +12,7 @@
     "smoke": "node scripts/flow-check.mjs",
     "build:server": "vite build --config vite.server.config.ts",
     "test:server": "node --test ghost-source/server.test.mjs",
-    "manus:build-source": "tsc --noEmit && vite build && pnpm build:server && node scripts/check-size.mjs",
+    "manus:build-source": "tsc --noEmit && vite build && vite build --config vite.server.config.ts && node scripts/check-size.mjs",
     "e2e:online": "node scripts/online-e2e.mjs"
   },
   "dependencies": {

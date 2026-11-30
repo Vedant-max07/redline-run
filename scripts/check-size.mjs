@@ -14,7 +14,7 @@ const MB = 1024 * 1024
 const BUDGET = { boot: 1.8 * MB, js: 2.0 * MB, fonts: 2.2 * MB, transfer: 9.0 * MB, music: 7.0 * MB }
 const walk = dir => readdirSync(dir).flatMap(name => {
   const p = join(dir, name)
-  return statSync(p).isDirectory() ? walk(p) : [p]
+  return statSync(p).isDirectory() ? walk(p) : [p.replaceAll('\\', '/')]
 })
 const files = walk('dist').map(path => {
   const raw = readFileSync(path)

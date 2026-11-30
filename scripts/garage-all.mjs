@@ -1,13 +1,20 @@
 // Dev-only: node scripts/garage-all.mjs [url] [outDir]
 // Captures every chassis in the garage (Pearl livery for shape review, plus the house schemes) for the IP audit.
 import { chromium } from 'playwright'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 const url = process.argv[2] ?? 'http://localhost:3000/'
-const out = process.argv[3] ?? '/tmp/cc-garage'
+const out = process.argv[3] ?? join(tmpdir(), 'cc-garage')
 mkdirSync(out, { recursive: true })
 const KEYS = ['mesa', 'dune', 'arroyo', 'sidewinder', 'longhorn', 'stingbolt', 'scorchquill']
 const HOUSE = { stingbolt: 6, scorchquill: 7 }
-const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const chromePath = process.env.CHROME || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+const browser = await chromium.launch({
+  ...(chromePath ? { executablePath: chromePath } : { channel: 'chrome' }),
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+})
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
 page.setDefaultTimeout(180000)
 const errors = []
