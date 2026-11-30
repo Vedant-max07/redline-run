@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "title": "Redline Run",
+  "description": "A browser-based 3D canyon racer: race three-lap circuits, drift for boost, tackle jumps, build custom tracks, and challenge friends on a split screen.",
+  "defaultCaptions": {
+    "x": "Redline Run — three laps above the desert floor. Find your line and hit the redline.",
+    "facebook": "Race the canyon in Redline Run.",
+    "reddit": "Redline Run — a 3D canyon racer with split-screen and custom tracks.",
+    "discord": "Redline Run is ready to race. Three laps. One perfect line."
+  },
+  "assets": { "favicon": "assets/share/favicon.png" }
+}

@@ -1,0 +1,45 @@
+services:
+  ghost:
+    build:
+      context: ../..
+      dockerfile: deploy/ghost/Dockerfile
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8791
+      ALLOWED_ORIGINS: ${GAME_ORIGIN:?Set GAME_ORIGIN in deploy/ghost/.env}
+    expose:
+      - "8791"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8791/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      ghost:
+        condition: service_healthy
+    environment:
+      GAME_HOST: ${GAME_HOST:?Set GAME_HOST in deploy/ghost/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in deploy/ghost/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../dist:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

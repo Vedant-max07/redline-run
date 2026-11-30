@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: redline-run-ghosts
+    runtime: node
+    plan: free
+    rootDir: ghost-source
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod
+    startCommand: node ghost_server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: ALLOWED_ORIGINS
+        sync: false
